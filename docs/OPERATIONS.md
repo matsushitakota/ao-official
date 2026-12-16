@@ -37,3 +37,22 @@ Actions の Pages デプロイ完了後に公開URLで再検査し、結果を Q
 404の場合は公開元、index.html の大文字小文字、Pages の実行履歴を確認する。表示崩れは直前の正常版と比較し、作業ツリーが空の状態で git revert --no-commit 対象SHA を実行する。差分と動作を確認して上のコミットと push を行う。強制 push は使わない。秘密情報の露出時はまず認証情報を失効させる。取り消しだけでは履歴に残る。
 
 GitHub Free の Public と標準ドメインを維持する。有料API、独自ドメイン、課金対象の実行環境を使わない。制限到達時は課金せず停止する。
+
+## このMacで初めてGitを同期する場合
+
+初回の登録はGitHub連携で実施。ローカルにコミット履歴がない場合、編集前に次の手順で履歴だけを取り込む。作業ファイルには書き込まない。既に履歴がある場合は通常の git pull --ff-only を使用する。
+
+```sh
+if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+  git fetch origin main &&
+  git reset --mixed origin/main &&
+  git branch --set-upstream-to=origin/main main &&
+  git status --short
+fi
+```
+
+差分があれば内容を確認してから更新する。Git通信が制限された環境では、GitHub連携で main の対象ファイルを取得し、現在のファイルのSHAを指定して更新する。更新後は返された content_sha と git hash-object index.html を照合する。既存の履歴を強制的に置き換えない。
+
+## AOのHTML構造
+
+カードは .world と .social、日英の文は .ja と .en。ロゴは .hero img、3つの作品画像は .world img のWebP埋め込み、SNS記号は .symbol。通常のフェードは0.7秒。1.5秒後も透明ならアニメーションを解除する。
